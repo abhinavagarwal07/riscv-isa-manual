@@ -185,7 +185,7 @@ A retirement-time fault would allow a speculative read of another owner's retain
   When `V=1`, the reachable contexts and the admissible tags are those of the guest's window (<<ame-context-virtualization>>);
 * otherwise cannot fail and returns no status.
   If binding requires displacing other state, the allocator performs that eviction in software beforehand; the instruction itself always succeeds;
-* does nothing if `X[rs2]` is already selected on the executing hart and the hart's bound tag equals `X[rs1]`;
+* does nothing if `X[rs2]` is already selected on the executing hart, the hart's bound tag equals `X[rs1]`, and the context's current ownership tag also equals `X[rs1]`;
 * otherwise retires only after every AME instruction previously issued to context `X[rs2]`, from any hart, has completed at the backend, or is otherwise guaranteed to be ordered before any AME instruction issued to that context after the binding;
 * upon retirement, has bound `X[rs2]` to tag `X[rs1]` and selected it on the executing hart.
   If `X[rs1]` differs from the tag the context held, the context's contents are Initial as defined in <<ame-state-enablement>>.

@@ -401,7 +401,7 @@ Encoding::
 Description::
 Binds resident context `X[rs2]` to the ownership tag `X[rs1]` and selects that context for the executing hart.
 The instruction executes at supervisor level and above and cannot fail for want of a resource; it returns no status.
-It does nothing if the context is already selected on this hart under that tag.
+It does nothing if the context is already selected on this hart under that tag and the context's current ownership tag also matches.
 Otherwise it retires only after every AME instruction previously issued to the context, from any hart, has completed at the backend, or is otherwise ordered before any AME instruction issued to it after the binding.
 Binding a tag that differs from the context's current tag leaves the context Initial; binding the tag it already holds preserves the contents.
 +
@@ -412,7 +412,7 @@ Operation::
 +
 [source]
 ----
-if not (selected == X[rs2] and bound_tag == X[rs1]):
+if not (selected == X[rs2] and bound_tag == X[rs1] and tag(context = X[rs2]) == X[rs1]):
     drain(context = X[rs2])
     if tag(context = X[rs2]) != X[rs1]: initialise(context = X[rs2])
     tag(context = X[rs2]) = X[rs1]; selected = X[rs2]; bound_tag = X[rs1]
