@@ -1335,9 +1335,9 @@ FENCE R,R similarly to how ISYNC maps for Power.
 
 !`mb()` !`fence iorw,iorw`
 
-!`rmb()` !`fence ri,ri`
+!`rmb()` !`fence ir,ir`
 
-!`wmb()` !`fence wo,wo`
+!`wmb()` !`fence ow,ow`
 
 !`smp_load_acquire()` !`l{b|h|w|d}; fence r,rw`
 
@@ -1377,7 +1377,7 @@ synchronization will be device-specific.
 ordering macros onto RISC-V memory instructions. The Linux fences
 `dma_rmb()` and `dma_wmb()` map onto FENCE R,R and FENCE W,W,
 respectively, since the RISC-V Unix Platform requires coherent DMA, but
-would be mapped onto FENCE RI,RI and FENCE WO,WO, respectively, on a
+would be mapped onto FENCE IR,IR and FENCE OW,OW, respectively, on a
 platform with non-coherent DMA. Platforms with non-coherent DMA may also
 require a mechanism by which cache lines can be flushed and/or
 invalidated. Such mechanisms will be device-specific and/or standardized
