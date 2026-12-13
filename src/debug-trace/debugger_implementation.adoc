@@ -110,7 +110,7 @@ Write `mstatus` using program buffer:
 [align="center",float="center",cols="^3,^3,^10,<10",options="header"]
 |===
 | Op | Address | Value | Comment
-| Write | {dm-progbuf0} | `csrw s0, MSTATUS` |
+| Write | {dm-progbuf0} | `csrw mstatus, s0` |
 | Write | `progbuf1` | `ebreak` |
 | Write | {dm-data0} | new value |
 | Write | {dm-command} | {accessregister-aarsize}=2, {accessregister-postexec}, {accessregister-transfer}, {accessregister-write}, {accessregister-regno} = 0x1008 | Write `s0`, then execute program buffer
@@ -124,7 +124,7 @@ Read `f1` using program buffer:
 | Write | {dm-progbuf0} | `fmv.x.s s0, f1` |
 | Write | `progbuf1` | `ebreak` |
 | Write | {dm-command} | {accessregister-postexec} | Execute program buffer
-| Write | {dm-command} | {accessregister-transfer}, {accessregister-regno} = 0x1008 | read `s0`
+| Write | {dm-command} | {accessregister-aarsize}=2, {accessregister-transfer}, {accessregister-regno} = 0x1008 | read `s0`
 | Read | {dm-data0} | - | Returns the value that was in `f1`
 |===
 
@@ -174,8 +174,8 @@ Read a word from memory using program buffer:
 | Write | {dm-progbuf0} | `lw s0, 0(s0)` |
 | Write | `progbuf1` | `ebreak` |
 | Write | {dm-data0} | address |
-| Write | {dm-command} | {accessregister-transfer}, {accessregister-write}, {accessregister-postexec}, {accessregister-regno} = 0x1008 | Write `s0`, then execute program buffer
-| Write | {dm-command} | {accessregister-regno} = 0x1008 | Read `s0`
+| Write | {dm-command} | {accessregister-aarsize}=2, {accessregister-transfer}, {accessregister-write}, {accessregister-postexec}, {accessregister-regno} = 0x1008 | Write `s0`, then execute program buffer
+| Write | {dm-command} | {accessregister-aarsize}=2, {accessregister-transfer}, {accessregister-regno} = 0x1008 | Read `s0`
 | Read | {dm-data0} | - | Value read from memory
 |===
 
@@ -188,8 +188,8 @@ Read block of memory using program buffer:
 | Write | `progbuf1` | `addi s0, s0, 4` |
 | Write | `progbuf2` | `ebreak` |
 | Write | {dm-data0} | address |
-| Write | {dm-command} | {accessregister-transfer}, {accessregister-write}, {accessregister-postexec}, {accessregister-regno} = 0x1008 | Write `s0`, then execute program buffer
-| Write | {dm-command} | {accessregister-postexec}, {accessregister-regno} = 0x1009 | Read `s1`, then execute program buffer
+| Write | {dm-command} | {accessregister-aarsize}=2, {accessregister-transfer}, {accessregister-write}, {accessregister-postexec}, {accessregister-regno} = 0x1008 | Write `s0`, then execute program buffer
+| Write | {dm-command} | {accessregister-aarsize}=2, {accessregister-transfer}, {accessregister-postexec}, {accessregister-regno} = 0x1009 | Read `s1`, then execute program buffer
 | Write | {dm-abstractauto} | {abstractauto-autoexecdata}[0] | Set {abstractauto-autoexecdata}[0]
 | Read | {dm-data0} | - | Get value read from memory, then execute program buffer
 | Read | {dm-data0} | - | Get next value read from memory, then execute program buffer
@@ -274,9 +274,9 @@ Write a word to memory using program buffer:
 | Write | {dm-progbuf0} | `sw s1, 0(s0)` |
 | Write | `progbuf1` | `ebreak` |
 | Write | {dm-data0} | address |
-| Write | {dm-command} | {accessregister-transfer}, {accessregister-write}, {accessregister-regno} = 0x1008 | Write `s0`
+| Write | {dm-command} | {accessregister-aarsize}=2, {accessregister-transfer}, {accessregister-write}, {accessregister-regno} = 0x1008 | Write `s0`
 | Write | {dm-data0} | value |
-| Write | {dm-command} | {accessregister-transfer}, {accessregister-write}, {accessregister-postexec}, {accessregister-regno} = 0x1009 | Write `s1`, then execute program buffer
+| Write | {dm-command} | {accessregister-aarsize}=2, {accessregister-transfer}, {accessregister-write}, {accessregister-postexec}, {accessregister-regno} = 0x1009 | Write `s1`, then execute program buffer
 |===
 
 Write block of memory using program buffer:
@@ -288,9 +288,9 @@ Write block of memory using program buffer:
 | Write | `progbuf1` | `addi s0, s0, 4` |
 | Write | `progbuf2` | `ebreak` |
 | Write | {dm-data0} | address |
-| Write | {dm-command} | {accessregister-transfer}, {accessregister-write}, {accessregister-regno} = 0x1008 | Write `s0`
+| Write | {dm-command} | {accessregister-aarsize}=2, {accessregister-transfer}, {accessregister-write}, {accessregister-regno} = 0x1008 | Write `s0`
 | Write | {dm-data0} | value0 |
-| Write | {dm-command} | {accessregister-transfer}, {accessregister-write}, {accessregister-postexec}, {accessregister-regno} = 0x1009 | Write `s1`, then execute program buffer
+| Write | {dm-command} | {accessregister-aarsize}=2, {accessregister-transfer}, {accessregister-write}, {accessregister-postexec}, {accessregister-regno} = 0x1009 | Write `s1`, then execute program buffer
 | Write | {dm-abstractauto} | {abstractauto-autoexecdata}[0] | Set {abstractauto-autoexecdata}[0]
 | Write | {dm-data0} | value1 |
 | ... | ... | ... | ...
@@ -428,7 +428,7 @@ write:
 | Write | `progbuf7` | `ebreak` |
 | Write | {dm-data0} | address |
 | Write | `data1` | data |
-| Write | {dm-command} | 0x10000000 | Perform quick access
+| Write | {dm-command} | 0x01000000 | Perform quick access
 |===
 
 This shows an example of setting the {mcontrol-m} bit in to enable a hardware
@@ -441,9 +441,9 @@ used previously to configure the trigger that is being enabled here:
 | Write | {dm-progbuf0} |  `transfer arg0, s0` | Save `s0`
 | Write | `progbuf1` | `li s0, (1 << 6)` | Form the mask for {mcontrol-m} bit
 | Write | `progbuf2` | `csrrs x0, {csr-tdata1}, s0` | Apply the mask to {csr-mcontrol}
-| Write | `progbuf3` | `transfer s0, arg2` | Restore `s0`
+| Write | `progbuf3` | `transfer s0, arg0` | Restore `s0`
 | Write | `progbuf4` | `ebreak` |
-| Write | {dm-command} | 0x10000000 | Perform quick access
+| Write | {dm-command} | 0x01000000 | Perform quick access
 |===
 
 === Native Debugger Implementation
